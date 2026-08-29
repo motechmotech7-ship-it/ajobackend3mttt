@@ -8,7 +8,12 @@ const generateToken = (id) => {
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
-        const user = await User.findOne({ email });
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+
+        const user = await User.findOne({ email: String(email).toLowerCase().trim() });
 
         if (user && (await user.matchPassword(password))) {
             res.json({
@@ -30,16 +35,27 @@ export const registerUser = async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
 
-        const userExists = await User.findOne({ email });
+        if (!name || !email || !password) {
+            return res.status(400).json({ message: 'Name, email and password are required' });
+        }
+
+        if (String(password).length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+
+        const normalisedEmail = String(email).toLowerCase().trim();
+
+        const userExists = await User.findOne({ email: normalisedEmail });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
         }
 
         const user = await User.create({
             name,
-            email,
+            email: normalisedEmail,
             password,
-            role: role || 'member'
+            // Never let a client escalate itself; only 'member' or 'trustee' are valid.
+            role: role === 'trustee' ? 'trustee' : 'member'
         });
 
         if (user) {
