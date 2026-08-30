@@ -89,7 +89,7 @@ const seedTrustee = async () => {
 };
 
 app.get('/', (req, res) => {
-    res.send('Ajo Savings Tracker API is running...');
+    res.send('Database API connected and running...');
 });
 
 // 404 handler for unknown API routes
